@@ -116,6 +116,7 @@ describe('main/windows/mainWindow', () => {
             isMaximized: jest.fn(),
             isFullScreen: jest.fn(),
             getBounds: jest.fn(),
+            getNormalBounds: jest.fn(),
             isMinimized: jest.fn().mockReturnValue(false),
             isDestroyed: jest.fn(() => false),
         };
