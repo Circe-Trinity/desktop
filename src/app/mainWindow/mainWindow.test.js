@@ -678,4 +678,51 @@ describe('main/windows/mainWindow', () => {
             });
         });
     });
+    describe('saveWindowState', () => {
+        let mainWindow;
+        let mockWindow;
+
+        beforeEach(() => {
+            mainWindow = new MainWindow();
+            mockWindow = {
+                isDestroyed: jest.fn().mockReturnValue(false),
+                isMinimized: jest.fn().mockReturnValue(false),
+                isMaximized: jest.fn().mockReturnValue(true),
+                isFullScreen: jest.fn().mockReturnValue(false),
+                getBounds: jest.fn().mockReturnValue({x: 0, y: 0, width: 1920, height: 1080}),
+                getNormalBounds: jest.fn().mockReturnValue({x: 100, y: 100, width: 1280, height: 700}),
+            };
+        });
+
+        afterEach(() => {
+            jest.resetAllMocks();
+        });
+
+        it('should save normal bounds instead of maximized bounds', () => {
+            mainWindow.saveWindowState('bounds-info.json', mockWindow);
+
+            expect(mockWindow.getNormalBounds).toHaveBeenCalled();
+            expect(mockWindow.getBounds).not.toHaveBeenCalled();
+            expect(fs.writeFileSync).toHaveBeenCalledWith(
+                'bounds-info.json',
+                JSON.stringify({
+                    x: 100,
+                    y: 100,
+                    width: 1280,
+                    height: 700,
+                    maximized: true,
+                    fullscreen: false,
+                }),
+            );
+        });
+
+        it('should skip saving window state when minimized', () => {
+            mockWindow.isMinimized.mockReturnValue(true);
+
+            mainWindow.saveWindowState('bounds-info.json', mockWindow);
+
+            expect(mockWindow.getNormalBounds).not.toHaveBeenCalled();
+            expect(fs.writeFileSync).not.toHaveBeenCalled();
+        });
+    });
 });
